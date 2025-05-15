@@ -15,26 +15,28 @@ Options parseOptions(int argc, char *argv[]) {
         {"net",   no_argument, nullptr, 'n'},
         {"report", no_argument,       nullptr, 'r'},     
         {"format", required_argument, nullptr, 'f'},     
-        {"output", required_argument, nullptr, 'o'},     
+        {"output", required_argument, nullptr, 'o'},   
+        {"watch",  required_argument, nullptr, 'w'},  
         {"help",  no_argument, nullptr, 'h'},
         {nullptr, 0,           nullptr,  0 }
     };
 
     int c;
-    while ((c = getopt_long(argc, argv, "cmdnr:f:o:h", long_opts, nullptr)) != -1) {
+    while ((c = getopt_long(argc, argv, "cmdnr f:o:w:h", long_opts, nullptr)) != -1) {
         switch (c) {
             case 'c': opts.cpu  = true; break;
             case 'm': opts.mem  = true; break;
             case 'd': opts.disk = true; break;
             case 'n': opts.net  = true; break;
-            case 'h': opts.help = true; break;
             case 'r': opts.report = true; break;
             case 'f': opts.format = string(optarg); break;
             case 'o': opts.out_file = string(optarg); break;
+            case 'w': opts.interval= std::atoi(optarg); break;
+            case 'h': opts.help = true; break;
             default:  opts.help = true; break;
         }
     }
-    if (!opts.cpu && !opts.mem && !opts.disk && !opts.net && !opts.help) {
+    if (!opts.cpu && !opts.mem && !opts.disk && !opts.net && !opts.report && !opts.help) {
         opts.cpu = opts.mem = opts.disk = opts.net = true;
     }
     return opts;
@@ -50,6 +52,7 @@ void printHelp() {
         << "  -r, --report             Write report to file\n"
         << "  -f, --format <csv|json>  Report format (default: csv)\n"
         << "  -o, --output <file>      Output filename prefix (default: report)\n"
+        << "  -w, --watch <seconds>    Refresh every N seconds\n"
         << "  -h, --help               Show this help message\n";
 }
 
