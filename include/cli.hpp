@@ -1,5 +1,7 @@
 #pragma once
+#include <string>
 
+using namespace std;
 namespace minimon {
 
 struct Options {
@@ -8,10 +10,12 @@ struct Options {
     bool disk  = false;
     bool net   = false;
     bool help  = false;
+    bool report = false;               
+    string format = "csv";        
+    string out_file = "report";   
 };
 
 Options parseOptions(int argc, char *argv[]);
-
 void printHelp();
 
 }

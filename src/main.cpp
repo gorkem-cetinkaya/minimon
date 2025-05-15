@@ -1,61 +1,68 @@
 #include <iostream>
 #include "../include/cli.hpp"
 #include "../include/collector.hpp"
+#include "../include/reporter.hpp"
 
+using namespace std;
 using namespace minimon;
 
 int main(int argc, char *argv[]) {
-    // 1) Seçenekleri al
     auto opts = parseOptions(argc, argv);
     if (opts.help) {
         printHelp();
         return 0;
     }
 
-    // 2) CPU bilgisi
+    if (opts.report) {
+        if (opts.format == "json")      writeJSON(opts);
+        else                            writeCSV(opts);
+        return 0;
+    }
+    
+    // CPU
     if (opts.cpu) {
         auto cpu = collectCPU();
-        std::cout << "==== CPU Usage ====\n";
-        std::cout << "user:       " << cpu.user       << '\n';
-        std::cout << "nice:       " << cpu.nice       << '\n';
-        std::cout << "system:     " << cpu.system     << '\n';
-        std::cout << "idle:       " << cpu.idle       << '\n';
-        std::cout << "iowait:     " << cpu.iowait     << '\n';
-        std::cout << "irq:        " << cpu.irq        << '\n';
-        std::cout << "softirq:    " << cpu.softirq    << '\n';
-        std::cout << "steal:      " << cpu.steal      << '\n';
-        std::cout << "guest:      " << cpu.guest      << '\n';
-        std::cout << "guest_nice: " << cpu.guest_nice << "\n\n";
+        cout << "==== CPU Usage ====\n";
+        cout << "user:       " << cpu.user       << '\n';
+        cout << "nice:       " << cpu.nice       << '\n';
+        cout << "system:     " << cpu.system     << '\n';
+        cout << "idle:       " << cpu.idle       << '\n';
+        cout << "iowait:     " << cpu.iowait     << '\n';
+        cout << "irq:        " << cpu.irq        << '\n';
+        cout << "softirq:    " << cpu.softirq    << '\n';
+        cout << "steal:      " << cpu.steal      << '\n';
+        cout << "guest:      " << cpu.guest      << '\n';
+        cout << "guest_nice: " << cpu.guest_nice << "\n\n";
     }
 
-    // 3) Bellek bilgisi
+        // Memory
     if (opts.mem) {
         auto mem = collectMem();
-        std::cout << "==== Memory Usage (kB) ====\n";
-        std::cout << "Total:      " << mem.total      << '\n';
-        std::cout << "Free:       " << mem.free       << '\n';
-        std::cout << "Available:  " << mem.available  << '\n';
-        std::cout << "Buffers:    " << mem.buffers    << '\n';
-        std::cout << "Cached:     " << mem.cached     << '\n';
-        std::cout << "Swap Total: " << mem.swap_total << '\n';
-        std::cout << "Swap Free:  " << mem.swap_free  << "\n\n";
+        cout << "==== Memory Usage (kB) ====\n";
+        cout << "Total:      " << mem.total      << '\n';
+        cout << "Free:       " << mem.free       << '\n';
+        cout << "Available:  " << mem.available  << '\n';
+        cout << "Buffers:    " << mem.buffers    << '\n';
+        cout << "Cached:     " << mem.cached     << '\n';
+        cout << "Swap Total: " << mem.swap_total << '\n';
+        cout << "Swap Free:  " << mem.swap_free  << "\n\n";
     }
 
-    // 4) Disk bilgisi
+        // Disk
     if (opts.disk) {
         auto disk = collectDisk("/");
-        std::cout << "==== Disk Usage (bytes) ====\n";
-        std::cout << "Total:     " << disk.total     << '\n';
-        std::cout << "Free:      " << disk.free      << '\n';
-        std::cout << "Available: " << disk.available << "\n\n";
+        cout << "==== Disk Usage (bytes) ====\n";
+        cout << "Total:     " << disk.total     << '\n';
+        cout << "Free:      " << disk.free      << '\n';
+        cout << "Available: " << disk.available << "\n\n";
     }
 
-    // 5) Ağ bilgisi
+        // Network
     if (opts.net) {
         auto net = collectNet();
-        std::cout << "==== Network Interfaces ====\n";
+        cout << "==== Network Interfaces ====\n";
         for (const auto &n : net) {
-            std::cout
+            cout
                 << n.iface
                 << ": RX=" << n.rx_bytes
                 << " (" << n.rx_packets << " pkts), "
@@ -63,7 +70,7 @@ int main(int argc, char *argv[]) {
                 << " (" << n.tx_packets << " pkts)"
                 << '\n';
         }
-        std::cout << '\n';
+        cout << '\n';
     }
 
     return 0;
