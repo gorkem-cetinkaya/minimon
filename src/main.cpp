@@ -27,5 +27,22 @@ int main() {
     std::cout << "Swap Total: " << mem.swap_total << "\n";
     std::cout << "Swap Free:  " << mem.swap_free  << "\n";
 
+    // Disk
+    auto disk = minimon::collectDisk("/");
+    std::cout << "\n==== Disk Usage (bytes) ====\n";
+    std::cout << "Total:     " << disk.total     << "\n";
+    std::cout << "Free:      " << disk.free      << "\n";
+    std::cout << "Available: " << disk.available << "\n";
+
+    // Network
+    auto net = minimon::collectNet();
+    std::cout << "\n==== Network Interfaces ====\n";
+    for (const auto &n : net) {
+        std::cout << n.iface << ": RX=" << n.rx_bytes 
+                  << " (" << n.rx_packets << " pkts), "
+                  << "TX=" << n.tx_bytes 
+                  << " (" << n.tx_packets << " pkts)\n";
+    }
+    
     return 0;
 }

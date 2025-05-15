@@ -59,4 +59,38 @@ MemData collectMem() {
     return m;
 }
 
+DiskData collectDisk(const std::string &path) {
+    struct statvfs stat;
+    DiskData d{};
+    if (statvfs(path.c_str(), &stat) != 0) {
+        std::cerr << "ERROR: statvfs failed on " << path << "\n";
+        return d;
+    }
+    d.total     = stat.f_blocks * stat.f_frsize;
+    d.free      = stat.f_bfree  * stat.f_frsize;
+    d.available = stat.f_bavail * stat.f_frsize;
+    return d;
+}
+
+std::vector<NetData> collectNet() {
+    std::ifstream file("/proc/net/dev");
+    std::string line;
+    std::vector<NetData> netv;
+
+    std::getline(file, line);
+    std::getline(file, line);
+
+    while (std::getline(file, line)) {
+        std::istringstream ss(line);
+        NetData n{};
+        char colon;
+        ss >> n.iface >> colon
+           >> n.rx_bytes >> n.rx_packets;
+        for (int i = 0; i < 6; ++i) ss >> std::ws >> line;
+        ss >> n.tx_bytes >> n.tx_packets;
+        netv.push_back(n);
+    }
+    return netv;
+}
+
 } 
