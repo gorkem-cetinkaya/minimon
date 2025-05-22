@@ -1,96 +1,91 @@
 #include "../include/collector.hpp"
+#include <sys/statvfs.h>
 #include <fstream>
 #include <sstream>
-#include <iostream>
+
+using namespace std;
 
 namespace minimon {
 
 CPUData collectCPU() {
-    std::ifstream file("/proc/stat");
-    std::string line;
-    CPUData data{};
-
-    if (file.is_open()) {
-        std::getline(file, line);
-        std::istringstream ss(line);
-        std::string cpu_label;
-        ss >> cpu_label
-           >> data.user
-           >> data.nice
-           >> data.system
-           >> data.idle
-           >> data.iowait
-           >> data.irq
-           >> data.softirq
-           >> data.steal
-           >> data.guest
-           >> data.guest_nice;
-    } else {
-        std::cerr << "ERROR: Could not open /proc/stat.\n";
+    ifstream file("/proc/stat");
+    string line;
+    CPUData d{};
+    if (getline(file, line)) {
+        istringstream ss(line);
+        string cpu;
+        ss >> cpu
+           >> d.user >> d.nice >> d.system >> d.idle
+           >> d.iowait >> d.irq >> d.softirq >> d.steal
+           >> d.guest >> d.guest_nice;
     }
-    return data;
+    return d;
 }
 
 MemData collectMem() {
-    std::ifstream file("/proc/meminfo");
-    std::string line;
-    MemData m{}; 
-
-    if (!file.is_open()) {
-        std::cerr << "ERROR: Could not open /proc/meminfo.\n";
-        return m;
-    }
-
-    while (std::getline(file, line)) {
-        std::istringstream ss(line);
-        std::string key;
-        unsigned long value;
-        std::string unit;
-        ss >> key >> value >> unit;
-
-        if (key == "MemTotal:")     m.total      = value;
-        else if (key == "MemFree:") m.free       = value;
-        else if (key == "MemAvailable:") m.available = value;
-        else if (key == "Buffers:")     m.buffers   = value;
-        else if (key == "Cached:")      m.cached    = value;
-        else if (key == "SwapTotal:")   m.swap_total = value;
-        else if (key == "SwapFree:")    m.swap_free  = value;
+    ifstream file("/proc/meminfo");
+    string line;
+    MemData m{};
+    while (getline(file, line)) {
+        istringstream ss(line);
+        string key, unit;
+        unsigned long val;
+        ss >> key >> val >> unit;
+        if      (key == "MemTotal:")     m.total      = val;
+        else if (key == "MemFree:")      m.free       = val;
+        else if (key == "MemAvailable:") m.available  = val;
+        else if (key == "Buffers:")      m.buffers    = val;
+        else if (key == "Cached:")       m.cached     = val;
+        else if (key == "SwapTotal:")    m.swap_total = val;
+        else if (key == "SwapFree:")     m.swap_free  = val;
     }
     return m;
 }
 
-DiskData collectDisk(const std::string &path) {
-    struct statvfs stat;
-    DiskData d{};
-    if (statvfs(path.c_str(), &stat) != 0) {
-        std::cerr << "ERROR: statvfs failed on " << path << "\n";
-        return d;
+DiskData collectDisk(const string &path) {
+    DiskData d{0,0,0,0,0};
+    // 1) filesystem capacity
+    struct statvfs st;
+    if (statvfs(path.c_str(), &st) == 0) {
+        d.total     = st.f_blocks * st.f_frsize;
+        d.free      = st.f_bfree  * st.f_frsize;
+        d.available = st.f_bavail * st.f_frsize;
     }
-    d.total     = stat.f_blocks * stat.f_frsize;
-    d.free      = stat.f_bfree  * stat.f_frsize;
-    d.available = stat.f_bavail * stat.f_frsize;
+    // 2) /proc/diskstats ile I/O sayacı (tüm cihazları dahil ediyoruz)
+    ifstream f("/proc/diskstats");
+    string line;
+    while (getline(f, line)) {
+        istringstream ss(line);
+        long major, minor;
+        string dev;
+        long reads_done, reads_merged, sectors_read, ms_read;
+        long writes_done, writes_merged, sectors_written, ms_written;
+        ss >> major >> minor >> dev
+           >> reads_done >> reads_merged >> sectors_read >> ms_read
+           >> writes_done >> writes_merged >> sectors_written >> ms_written;
+        d.read_ios  += reads_done;
+        d.write_ios += writes_done;
+    }
     return d;
 }
 
-std::vector<NetData> collectNet() {
-    std::ifstream file("/proc/net/dev");
-    std::string line;
-    std::vector<NetData> netv;
-
-    std::getline(file, line);
-    std::getline(file, line);
-
-    while (std::getline(file, line)) {
-        std::istringstream ss(line);
+vector<NetData> collectNet() {
+    ifstream file("/proc/net/dev");
+    string line;
+    vector<NetData> v;
+    getline(file, line);
+    getline(file, line);
+    while (getline(file, line)) {
+        istringstream ss(line);
         NetData n{};
         char colon;
         ss >> n.iface >> colon
            >> n.rx_bytes >> n.rx_packets;
-        for (int i = 0; i < 6; ++i) ss >> std::ws >> line;
+        for (int i = 0; i < 6; ++i) ss >> ws >> line;
         ss >> n.tx_bytes >> n.tx_packets;
-        netv.push_back(n);
+        v.push_back(n);
     }
-    return netv;
+    return v;
 }
 
-} 
+} // namespace minimon

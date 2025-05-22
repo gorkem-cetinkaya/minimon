@@ -13,75 +13,67 @@ using namespace std;
 using namespace minimon;
 
 static void clearScreen() {
-    // ANSI escape: clear screen & move cursor to home
     cout << "\033[2J\033[H";
 }
 
 static void printOnce(const Options& opts) {
     if (opts.cpu) {
-        auto cpu = collectCPU();
-        cout << "==== CPU Usage ====" << '\n';
-        cout << "user:       " << cpu.user       << '\n';
-        cout << "nice:       " << cpu.nice       << '\n';
-        cout << "system:     " << cpu.system     << '\n';
-        cout << "idle:       " << cpu.idle       << '\n';
-        cout << "iowait:     " << cpu.iowait     << '\n';
-        cout << "irq:        " << cpu.irq        << '\n';
-        cout << "softirq:    " << cpu.softirq    << '\n';
-        cout << "steal:      " << cpu.steal      << '\n';
-        cout << "guest:      " << cpu.guest      << '\n';
-        cout << "guest_nice: " << cpu.guest_nice << "\n\n";
+        auto c = collectCPU();
+        cout << "==== CPU Usage ====" << '\n'
+             << "user:       " << c.user       << '\n'
+             << "nice:       " << c.nice       << '\n'
+             << "system:     " << c.system     << '\n'
+             << "idle:       " << c.idle       << '\n'
+             << "iowait:     " << c.iowait     << '\n'
+             << "irq:        " << c.irq        << '\n'
+             << "softirq:    " << c.softirq    << '\n'
+             << "steal:      " << c.steal      << '\n'
+             << "guest:      " << c.guest      << '\n'
+             << "guest_nice: " << c.guest_nice << "\n\n";
     }
-
     if (opts.mem) {
-        auto mem = collectMem();
-        cout << "==== Memory Usage (kB) ====" << '\n';
-        cout << "Total:      " << mem.total      << '\n';
-        cout << "Free:       " << mem.free       << '\n';
-        cout << "Available:  " << mem.available  << '\n';
-        cout << "Buffers:    " << mem.buffers    << '\n';
-        cout << "Cached:     " << mem.cached     << '\n';
-        cout << "Swap Total: " << mem.swap_total << '\n';
-        cout << "Swap Free:  " << mem.swap_free  << "\n\n";
+        auto m = collectMem();
+        cout << "==== Memory Usage (kB) ====" << '\n'
+             << "Total:      " << m.total      << '\n'
+             << "Free:       " << m.free       << '\n'
+             << "Available:  " << m.available  << '\n'
+             << "Buffers:    " << m.buffers    << '\n'
+             << "Cached:     " << m.cached     << '\n'
+             << "Swap Total: " << m.swap_total << '\n'
+             << "Swap Free:  " << m.swap_free  << "\n\n";
     }
-
     if (opts.disk) {
-        auto disk = collectDisk("/");
-        cout << "==== Disk Usage (bytes) ====" << '\n';
-        cout << "Total:     " << disk.total     << '\n';
-        cout << "Free:      " << disk.free      << '\n';
-        cout << "Available: " << disk.available << "\n\n";
+        auto d = collectDisk("/");
+        cout << "==== Disk Usage ====" << '\n'
+             << "Total:       " << d.total     << " bytes\n"
+             << "Free:        " << d.free      << " bytes\n"
+             << "Available:   " << d.available << " bytes\n"
+             << "Read IOPS:   " << d.read_ios  << " ops\n"
+             << "Write IOPS:  " << d.write_ios << " ops\n\n";
     }
-
     if (opts.net) {
         auto netv = collectNet();
         cout << "==== Network Interfaces ====" << '\n';
         for (const auto &n : netv) {
-            cout << n.iface
-                 << ": RX=" << n.rx_bytes
-                 << " (" << n.rx_packets << " pkts), "
-                 << "TX=" << n.tx_bytes
-                 << " (" << n.tx_packets << " pkts)" << '\n';
+            cout << n.iface << ": RX=" << n.rx_bytes << " (" << n.rx_packets << " pkts), "
+                 << "TX=" << n.tx_bytes << " (" << n.tx_packets << " pkts)" << '\n';
         }
-        cout << "\n";
+        cout << '\n';
     }
 }
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
     Options opts = parseOptions(argc, argv);
-
-    // Help
     if (opts.help) {
         printHelp();
         return 0;
     }
 
-    // Top-N processes
     if (opts.top_cpu > 0 || opts.top_mem > 0) {
         auto procs = collectProcesses();
         if (opts.top_cpu > 0) {
             sort(procs.begin(), procs.end(),
-                [](const ProcData &a, const ProcData &b) { return a.cpu_percent > b.cpu_percent; });
+                 [](const ProcData &a, const ProcData &b) { return a.cpu_percent > b.cpu_percent; });
             cout << "==== Top " << opts.top_cpu << " Processes by CPU ====" << '\n';
             for (int i = 0; i < opts.top_cpu && i < (int)procs.size(); ++i) {
                 const auto &p = procs[i];
@@ -93,7 +85,7 @@ int main(int argc, char *argv[]) {
         }
         if (opts.top_mem > 0) {
             sort(procs.begin(), procs.end(),
-                [](const ProcData &a, const ProcData &b) { return a.mem_percent > b.mem_percent; });
+                 [](const ProcData &a, const ProcData &b) { return a.mem_percent > b.mem_percent; });
             cout << "==== Top " << opts.top_mem << " Processes by Memory ====" << '\n';
             for (int i = 0; i < opts.top_mem && i < (int)procs.size(); ++i) {
                 const auto &p = procs[i];
@@ -105,16 +97,12 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // Reporting
     if (opts.report) {
-        if (opts.format == "json")
-            writeJSON(opts);
-        else
-            writeCSV(opts);
+        if (opts.format == "json") writeJSON(opts);
+        else                        writeCSV(opts);
         return 0;
     }
 
-    // Live update
     if (opts.interval > 0) {
         while (true) {
             clearScreen();
@@ -123,7 +111,6 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // Single-shot output
     printOnce(opts);
     return 0;
 }
