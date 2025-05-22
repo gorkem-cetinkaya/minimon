@@ -3,16 +3,17 @@
 #include <string>
 #include <vector>
 
-using namespace std;
 namespace minimon {
 
     struct ProcData {
-        int     pid;
-        string name;
-        double  cpu_percent;
-        double  mem_percent;
+        int pid;
+        std::string name;
+        double cpu_percent;
+        double mem_percent;
+        std::string state;  // process state (R,S,D,Z,...)
     };
 
-    vector<ProcData> collectProcesses();
+    // Collects PID, name, CPU%, mem%, and state for all processes
+    std::vector<ProcData> collectProcesses();
 
-}
+} // namespace minimon
