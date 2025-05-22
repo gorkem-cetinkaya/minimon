@@ -1,0 +1,86 @@
+{
+  "disk": {
+    "available": 1022991839232,
+    "free": 1077984145408,
+    "total": 1081100128256
+  },
+  "network": [
+    {
+      "iface": "lo:",
+      "rx_bytes": 0,
+      "rx_packets": 0,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    },
+    {
+      "iface": "tunl0:",
+      "rx_bytes": 0,
+      "rx_packets": 0,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    },
+    {
+      "iface": "gre0:",
+      "rx_bytes": 0,
+      "rx_packets": 0,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    },
+    {
+      "iface": "gretap0:",
+      "rx_bytes": 0,
+      "rx_packets": 0,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    },
+    {
+      "iface": "erspan0:",
+      "rx_bytes": 0,
+      "rx_packets": 0,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    },
+    {
+      "iface": "ip_vti0:",
+      "rx_bytes": 0,
+      "rx_packets": 0,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    },
+    {
+      "iface": "ip6_vti0:",
+      "rx_bytes": 0,
+      "rx_packets": 0,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    },
+    {
+      "iface": "sit0:",
+      "rx_bytes": 0,
+      "rx_packets": 0,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    },
+    {
+      "iface": "ip6tnl0:",
+      "rx_bytes": 0,
+      "rx_packets": 0,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    },
+    {
+      "iface": "ip6gre0:",
+      "rx_bytes": 0,
+      "rx_packets": 0,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    },
+    {
+      "iface": "eth0:",
+      "rx_bytes": 2,
+      "rx_packets": 3,
+      "tx_bytes": 42,
+      "tx_packets": 1
+    }
+  ]
+}

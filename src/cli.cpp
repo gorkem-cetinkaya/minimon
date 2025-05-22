@@ -16,13 +16,15 @@ Options parseOptions(int argc, char *argv[]) {
         {"report", no_argument,       nullptr, 'r'},     
         {"format", required_argument, nullptr, 'f'},     
         {"output", required_argument, nullptr, 'o'},   
-        {"watch",  required_argument, nullptr, 'w'},  
+        {"watch",  required_argument, nullptr, 'w'},
+        {"top-cpu", required_argument, nullptr, 'p'},
+        {"top-mem", required_argument, nullptr, 'q'},  
         {"help",  no_argument, nullptr, 'h'},
         {nullptr, 0,           nullptr,  0 }
     };
 
     int c;
-    while ((c = getopt_long(argc, argv, "cmdnr f:o:w:h", long_opts, nullptr)) != -1) {
+    while ((c = getopt_long(argc, argv, "cmdnr f:o:w:p:q:h", long_opts, nullptr)) != -1) {
         switch (c) {
             case 'c': opts.cpu  = true; break;
             case 'm': opts.mem  = true; break;
@@ -32,6 +34,8 @@ Options parseOptions(int argc, char *argv[]) {
             case 'f': opts.format = string(optarg); break;
             case 'o': opts.out_file = string(optarg); break;
             case 'w': opts.interval= std::atoi(optarg); break;
+            case 'p': opts.top_cpu = std::atoi(optarg); break;
+            case 'q': opts.top_mem = std::atoi(optarg); break;
             case 'h': opts.help = true; break;
             default:  opts.help = true; break;
         }
@@ -53,6 +57,8 @@ void printHelp() {
         << "  -f, --format <csv|json>  Report format (default: csv)\n"
         << "  -o, --output <file>      Output filename prefix (default: report)\n"
         << "  -w, --watch <seconds>    Refresh every N seconds\n"
+        << "  -p, --top-cpu <N>      Show top N processes by CPU usage\n"
+        << "  -q, --top-mem <N>      Show top N processes by Memory usage\n"
         << "  -h, --help               Show this help message\n";
 }
 
