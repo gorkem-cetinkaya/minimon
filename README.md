@@ -102,13 +102,3 @@ minimon/
 ├── README.md           # This file
 └── reports/            # Sample reports output
 ```
-
-## Next Steps
-
-* **User Manual**: Detailed explanation of options and workflow
-* **Technical Report**: Architecture, data sources, limitations
-* **Screenshots / Demo Video**
-
----
-
-*Student Group: XXX, YYY — SWE-208 Term Project*
