@@ -27,9 +27,15 @@ namespace minimon {
         unsigned long rx_bytes, rx_packets, tx_bytes, tx_packets;
     };
 
+    struct ConnData {
+        int tcp;    // IPv4 bağlantı sayısı
+        int tcp6;   // IPv6 bağlantı sayısı
+    };
+
     CPUData collectCPU();
     MemData collectMem();
     DiskData collectDisk(const std::string& path);
     std::vector<NetData> collectNet();
+    ConnData collectNetConnections();  // Yeni fonksiyon
 
 } // namespace minimon

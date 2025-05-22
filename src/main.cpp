@@ -59,7 +59,12 @@ static void printOnce(const Options& opts) {
                  << "TX=" << n.tx_bytes << " (" << n.tx_packets << " pkts)" << '\n';
         }
         cout << '\n';
+        auto conns = collectNetConnections();
+        cout << "==== Network Connections ====" << '\n'
+             << "TCP4:  " << conns.tcp  << " connections\n"
+             << "TCP6:  " << conns.tcp6 << " connections\n\n";
     }
+
 }
 
 int main(int argc, char* argv[]) {

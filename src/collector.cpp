@@ -88,4 +88,26 @@ vector<NetData> collectNet() {
     return v;
 }
 
+ConnData collectNetConnections() {
+    ConnData c{0,0};
+    string line;
+    // IPv4 bağlantıları
+    ifstream f4("/proc/net/tcp");
+    if (f4.is_open()) {
+        getline(f4, line); // header
+        while (getline(f4, line)) {
+            if (!line.empty()) c.tcp++;
+        }
+    }
+    // IPv6 bağlantıları
+    ifstream f6("/proc/net/tcp6");
+    if (f6.is_open()) {
+        getline(f6, line);
+        while (getline(f6, line)) {
+            if (!line.empty()) c.tcp6++;
+        }
+    }
+    return c;
+}
+
 } // namespace minimon
