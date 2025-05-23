@@ -68,7 +68,7 @@ Usage: minimon [options]
 * **Refresh every 2 seconds**
 
   ```bash
-  ./build/minimon -c -m -i 2
+  ./build/minimon -c -m 2
   ```
 
 * **Top 5 processes by CPU**
@@ -102,3 +102,14 @@ minimon/
 ├── README.md           # This file
 └── reports/            # Sample reports output
 ```
+
+## Screenshots
+
+- **Overview:** screenshots/overview.png  
+- **Top 5 CPU:** screenshots/top-cpu.png  
+- **Top 5 Memory:** screenshots/top-mem.png  
+- **Live Watch (2 s):** screenshots/watch.png  
+- **Disk I/O Stats:** screenshots/disk.png  
+- **Network + Connections:** screenshots/net.png  
+- **CSV Report:** screenshots/report-csv.png  
+- **JSON Report:** screenshots/report-json.png  

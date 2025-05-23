@@ -1,4 +1,4 @@
-// src/reporter.cpp
+// reporter.cpp — write collected metrics out as CSV or JSON
 #include "../include/reporter.hpp"
 #include "../include/collector.hpp"
 #include <fstream>
@@ -12,8 +12,8 @@ using namespace std;
 
 namespace minimon {
 
-// Şu anki zamanı ISO8601 formatında alır
 static string nowISO8601() {
+    // return current UTC timestamp in ISO 8601 format
     time_t t = time(nullptr);
     char buf[64];
     if (gmtime(&t)) {
@@ -24,6 +24,7 @@ static string nowISO8601() {
 }
 
 void writeCSV(const Options& opts) {
+    // generate CSV file with timestamped rows for each metric
     string ts = nowISO8601();
     string fn = opts.out_file + ".csv";
     ofstream f(fn);
@@ -32,11 +33,9 @@ void writeCSV(const Options& opts) {
         return;
     }
 
-    // Başlık satırları
     f << "timestamp," << ts << "\n";
     f << "metric,field,value,timestamp\n";
 
-    // CPU
     if (opts.cpu) {
         auto c = collectCPU();
         f << "cpu,user,"       << c.user        << "," << ts << "\n"
@@ -51,7 +50,6 @@ void writeCSV(const Options& opts) {
           << "cpu,guest_nice," << c.guest_nice  << "," << ts << "\n";
     }
 
-    // Memory
     if (opts.mem) {
         auto m = collectMem();
         f << "mem,total,"      << m.total       << "," << ts << "\n"
@@ -63,7 +61,6 @@ void writeCSV(const Options& opts) {
           << "mem,swap_free,"  << m.swap_free   << "," << ts << "\n";
     }
 
-    // Disk + I/O
     if (opts.disk) {
         auto d = collectDisk("/");
         f << "disk,total,"      << d.total       << "," << ts << "\n"
@@ -73,7 +70,6 @@ void writeCSV(const Options& opts) {
           << "disk,write_ios,"  << d.write_ios   << "," << ts << "\n";
     }
 
-    // Network arayüzleri
     if (opts.net) {
         auto netv = collectNet();
         for (auto &n : netv) {
@@ -82,7 +78,6 @@ void writeCSV(const Options& opts) {
               << "net," << n.iface << ",rx_packets," << n.rx_packets << "," << ts << "\n"
               << "net," << n.iface << ",tx_packets," << n.tx_packets << "," << ts << "\n";
         }
-        // TCP bağlantı sayıları
         auto conns = collectNetConnections();
         f << "net,connections_tcp4," << conns.tcp  << "," << ts << "\n"
           << "net,connections_tcp6," << conns.tcp6 << "," << ts << "\n";
@@ -92,11 +87,11 @@ void writeCSV(const Options& opts) {
 }
 
 void writeJSON(const Options& opts) {
+    // generate JSON file, embedding timestamp and metric objects
     string ts = nowISO8601();
     json j;
     j["timestamp"] = ts;
 
-    // CPU
     if (opts.cpu) {
         auto c = collectCPU();
         j["cpu"] = {
@@ -113,7 +108,6 @@ void writeJSON(const Options& opts) {
         };
     }
 
-    // Memory
     if (opts.mem) {
         auto m = collectMem();
         j["memory"] = {
@@ -127,7 +121,6 @@ void writeJSON(const Options& opts) {
         };
     }
 
-    // Disk + I/O
     if (opts.disk) {
         auto d = collectDisk("/");
         j["disk"] = {
@@ -139,7 +132,6 @@ void writeJSON(const Options& opts) {
         };
     }
 
-    // Network arayüzleri
     if (opts.net) {
         json arr = json::array();
         for (auto &n : collectNet()) {
@@ -153,7 +145,6 @@ void writeJSON(const Options& opts) {
         }
         j["network"] = arr;
 
-        // TCP bağlantı sayıları
         auto conns = collectNetConnections();
         j["connections"] = {
             {"tcp4", conns.tcp},
@@ -171,4 +162,4 @@ void writeJSON(const Options& opts) {
     cout << "JSON report written to " << fn << "\n";
 }
 
-} // namespace minimon
+} 

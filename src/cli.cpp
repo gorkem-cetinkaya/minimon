@@ -1,3 +1,4 @@
+// cli.cpp — parse command-line options and display help
 #include "../include/cli.hpp"
 #include <getopt.h>
 #include <iostream>
@@ -7,6 +8,7 @@ using namespace std;
 namespace minimon {
 
 Options parseOptions(int argc, char *argv[]) {
+    // build Options struct from argv flags
     Options opts;
     static struct option long_opts[] = {
         {"cpu",   no_argument, nullptr, 'c'},
@@ -33,9 +35,9 @@ Options parseOptions(int argc, char *argv[]) {
             case 'r': opts.report = true; break;
             case 'f': opts.format = string(optarg); break;
             case 'o': opts.out_file = string(optarg); break;
-            case 'w': opts.interval= std::atoi(optarg); break;
-            case 'p': opts.top_cpu = std::atoi(optarg); break;
-            case 'q': opts.top_mem = std::atoi(optarg); break;
+            case 'w': opts.interval= atoi(optarg); break;
+            case 'p': opts.top_cpu = atoi(optarg); break;
+            case 'q': opts.top_mem = atoi(optarg); break;
             case 'h': opts.help = true; break;
             default:  opts.help = true; break;
         }

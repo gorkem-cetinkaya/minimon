@@ -1,4 +1,6 @@
+// proccollector.cpp — collect per-process CPU%, mem% and state
 #include "../include/proccollector.hpp"
+#include "../utils/config.hpp"
 #include <dirent.h>
 #include <unistd.h>
 #include <sys/types.h>
@@ -10,23 +12,27 @@
 #include <thread>
 #include <cctype>
 
+using namespace std;
+
 namespace minimon {
 
 static long getTotalJiffies() {
-    std::ifstream f("/proc/stat");
-    std::string cpu;
+    // sum all jiffy fields from /proc/stat’s cpu line
+    ifstream f("/proc/stat");
+    string cpu;
     long user, nice, system, idle, iowait, irq, softirq, steal;
     f >> cpu >> user >> nice >> system >> idle >> iowait >> irq >> softirq >> steal;
     return user + nice + system + idle + iowait + irq + softirq + steal;
 }
 
 static long getTotalMemKB() {
-    std::ifstream f("/proc/meminfo");
-    std::string line, key, unit;
+    // read MemTotal from /proc/meminfo
+    ifstream f("/proc/meminfo");
+    string line, key, unit;
     long total = 0;
-    while (std::getline(f, line)) {
+    while (getline(f, line)) {
         if (line.rfind("MemTotal:", 0) == 0) {
-            std::istringstream ss(line);
+            istringstream ss(line);
             ss >> key >> total >> unit;
             break;
         }
@@ -34,25 +40,26 @@ static long getTotalMemKB() {
     return total;
 }
 
-std::vector<ProcData> collectProcesses() {
-    struct Tmp { int pid; std::string name; long j1; long rss; std::string state; };
-    std::vector<Tmp> tmp;
+vector<ProcData> collectProcesses() {
+    // snapshot process stats, wait, snapshot again, compute %’s
+    struct Tmp { int pid; string name; long j1; long rss; string state; };
+    vector<Tmp> tmp;
     long t1 = getTotalJiffies();
     long memTotal = getTotalMemKB();
 
     DIR* dp = opendir("/proc");
     struct dirent* entry;
-    std::string line;
+    string line;
     while (dp && (entry = readdir(dp)) != nullptr) {
-        if (!std::isdigit(entry->d_name[0])) continue;
-        int pid = std::stoi(entry->d_name);
+        if (!isdigit(entry->d_name[0])) continue;
+        int pid = stoi(entry->d_name);
 
-        // read stat
-        std::ifstream fs("/proc/" + std::string(entry->d_name) + "/stat");
+        
+        ifstream fs("/proc/" + string(entry->d_name) + "/stat");
         if (!fs) continue;
-        std::getline(fs, line);
-        std::istringstream ss(line);
-        int pid_r; std::string comm; char st;
+        getline(fs, line);
+        istringstream ss(line);
+        int pid_r; string comm; char st;
         long ut, stt;
         ss >> pid_r >> comm >> st;
         for (int i = 0; i < 11; ++i) ss >> ut;
@@ -60,18 +67,17 @@ std::vector<ProcData> collectProcesses() {
         long j1 = ut + stt;
         if (comm.front()=='(' && comm.back()==')') comm = comm.substr(1, comm.size()-2);
 
-        // read status
-        std::ifstream sf("/proc/" + std::string(entry->d_name) + "/status");
-        std::string state_str, statline;
+        ifstream sf("/proc/" + string(entry->d_name) + "/status");
+        string state_str, statline;
         long rss = 0;
-        while (std::getline(sf, statline)) {
+        while (getline(sf, statline)) {
             if (statline.rfind("State:", 0)==0) {
                 auto pos = statline.find(':');
                 state_str = statline.substr(pos+1);
-                while (!state_str.empty() && std::isspace(state_str.front())) state_str.erase(0,1);
+                while (!state_str.empty() && isspace(state_str.front())) state_str.erase(0,1);
             } else if (statline.rfind("VmRSS:", 0)==0) {
-                std::istringstream s2(statline);
-                std::string k,u;
+                istringstream s2(statline);
+                string k,u;
                 s2 >> k >> rss >> u;
             }
         }
@@ -79,16 +85,16 @@ std::vector<ProcData> collectProcesses() {
     }
     if (dp) closedir(dp);
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    this_thread::sleep_for(chrono::milliseconds(DEFAULT_SAMPLE_DELAY_MS));
     long t2 = getTotalJiffies();
 
-    std::vector<ProcData> procs;
+    vector<ProcData> procs;
     for (auto &t: tmp) {
-        std::ifstream fs2("/proc/" + std::to_string(t.pid) + "/stat");
+        ifstream fs2("/proc/" + to_string(t.pid) + "/stat");
         if (!fs2) continue;
-        std::getline(fs2, line);
-        std::istringstream ss2(line);
-        int pid_r2; std::string comm2; char st2;
+        getline(fs2, line);
+        istringstream ss2(line);
+        int pid_r2; string comm2; char st2;
         long ut2, stt2;
         ss2 >> pid_r2 >> comm2 >> st2;
         for (int i = 0; i < 11; ++i) ss2 >> ut2;
@@ -104,4 +110,4 @@ std::vector<ProcData> collectProcesses() {
     return procs;
 }
 
-} // namespace minimon
+}

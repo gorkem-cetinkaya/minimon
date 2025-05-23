@@ -1,3 +1,4 @@
+// main.cpp — CLI dispatcher, live watch and report handling
 #include <iostream>
 #include <chrono>
 #include <thread>
@@ -13,10 +14,12 @@ using namespace std;
 using namespace minimon;
 
 static void clearScreen() {
+    // ANSI codes to clear terminal and move cursor home
     cout << "\033[2J\033[H";
 }
 
 static void printOnce(const Options& opts) {
+    // print all enabled metrics one time
     if (opts.cpu) {
         auto c = collectCPU();
         cout << "==== CPU Usage ====" << '\n'
@@ -68,6 +71,7 @@ static void printOnce(const Options& opts) {
 }
 
 int main(int argc, char* argv[]) {
+    // entry point: parse opts, then dispatch to help/top/report/watch modes
     Options opts = parseOptions(argc, argv);
     if (opts.help) {
         printHelp();

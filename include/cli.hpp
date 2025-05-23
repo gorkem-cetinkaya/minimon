@@ -1,3 +1,4 @@
+// cli.hpp: parse command-line options and print help
 #pragma once
 #include <string>
 
@@ -18,7 +19,10 @@ struct Options {
     int  top_mem = 0;    
 };
 
+// Parse argc/argv into an Options struct
 Options parseOptions(int argc, char *argv[]);
+
+// Print usage message to stdout
 void printHelp();
 
 }

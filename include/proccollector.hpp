@@ -1,19 +1,23 @@
+// proccollector.hpp: process-level CPU/memory usage and state collection
 #pragma once
 
 #include <string>
 #include <vector>
 
+using namespace std;
+
 namespace minimon {
 
     struct ProcData {
         int pid;
-        std::string name;
+        string name;
         double cpu_percent;
         double mem_percent;
-        std::string state;  // process state (R,S,D,Z,...)
+        string state;
     };
 
-    // Collects PID, name, CPU%, mem%, and state for all processes
-    std::vector<ProcData> collectProcesses();
+    // Snapshot all /proc/[pid]/stat + /proc/[pid]/status entries,
+    // calculate cpu% and mem% for each process
+    vector<ProcData> collectProcesses();
 
-} // namespace minimon
+} 

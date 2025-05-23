@@ -1,3 +1,4 @@
+# Dockerfile — build environment setup and application build steps
 FROM ubuntu:24.04
 
 RUN apt-get update && \
@@ -5,6 +6,7 @@ RUN apt-get update && \
 WORKDIR /app
 COPY . /app
 
+# create build directory, configure with CMake and compile
 RUN mkdir build && cd build && \
     cmake .. && make
 

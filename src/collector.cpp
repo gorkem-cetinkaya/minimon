@@ -1,3 +1,4 @@
+// collector.cpp — definitions of system-metric collection functions
 #include "../include/collector.hpp"
 #include <sys/statvfs.h>
 #include <fstream>
@@ -8,6 +9,7 @@ using namespace std;
 namespace minimon {
 
 CPUData collectCPU() {
+    // read and parse first line of /proc/stat into CPUData
     ifstream file("/proc/stat");
     string line;
     CPUData d{};
@@ -23,6 +25,7 @@ CPUData collectCPU() {
 }
 
 MemData collectMem() {
+    // iterate /proc/meminfo lines to fill MemData
     ifstream file("/proc/meminfo");
     string line;
     MemData m{};
@@ -43,15 +46,14 @@ MemData collectMem() {
 }
 
 DiskData collectDisk(const string &path) {
+    // use statvfs for capacity, /proc/diskstats for I/O counts
     DiskData d{0,0,0,0,0};
-    // 1) filesystem capacity
     struct statvfs st;
     if (statvfs(path.c_str(), &st) == 0) {
         d.total     = st.f_blocks * st.f_frsize;
         d.free      = st.f_bfree  * st.f_frsize;
         d.available = st.f_bavail * st.f_frsize;
     }
-    // 2) /proc/diskstats ile I/O sayacı (tüm cihazları dahil ediyoruz)
     ifstream f("/proc/diskstats");
     string line;
     while (getline(f, line)) {
@@ -70,6 +72,7 @@ DiskData collectDisk(const string &path) {
 }
 
 vector<NetData> collectNet() {
+    // parse /proc/net/dev for each interface’s bytes/packets
     ifstream file("/proc/net/dev");
     string line;
     vector<NetData> v;
@@ -89,9 +92,9 @@ vector<NetData> collectNet() {
 }
 
 ConnData collectNetConnections() {
+    // count lines in /proc/net/tcp and tcp6 to get connection totals
     ConnData c{0,0};
     string line;
-    // IPv4 bağlantıları
     ifstream f4("/proc/net/tcp");
     if (f4.is_open()) {
         getline(f4, line); // header
@@ -99,7 +102,6 @@ ConnData collectNetConnections() {
             if (!line.empty()) c.tcp++;
         }
     }
-    // IPv6 bağlantıları
     ifstream f6("/proc/net/tcp6");
     if (f6.is_open()) {
         getline(f6, line);
@@ -110,4 +112,4 @@ ConnData collectNetConnections() {
     return c;
 }
 
-} // namespace minimon
+} 
