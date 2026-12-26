@@ -210,3 +210,7 @@ minimon/
 ├── Dockerfile              # Containerized build
 └── technical_report.pdf    # Design of the first version, May 2025
 ```
+
+## License
+
+The code is available under the [MIT License](./LICENSE). The course report, `technical_report.pdf`, is not part of it.
