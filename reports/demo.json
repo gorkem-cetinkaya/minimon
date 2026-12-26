@@ -1,3 +1,51 @@
 {
-  "timestamp": "2025-05-23T16:58:01Z"
+  "connections": {
+    "tcp4": 0,
+    "tcp6": 0
+  },
+  "cpu": {
+    "guest": 0.0,
+    "guest_nice": 0.0,
+    "idle": 84.1,
+    "iowait": 0.0,
+    "irq": 0.0,
+    "nice": 0.0,
+    "softirq": 0.0,
+    "steal": 0.0,
+    "system": 0.0,
+    "user": 15.9
+  },
+  "disk": {
+    "available": 27915829248,
+    "free": 27932606464,
+    "read_ios": 6998,
+    "total": 30083776512,
+    "write_ios": 88946
+  },
+  "memory": {
+    "available": 7193056,
+    "buffers": 98768,
+    "cached": 1606728,
+    "free": 5571904,
+    "swap_free": 0,
+    "swap_total": 0,
+    "total": 8114092
+  },
+  "network": [
+    {
+      "iface": "lo",
+      "rx_bytes": 0,
+      "rx_packets": 0,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    },
+    {
+      "iface": "eth0",
+      "rx_bytes": 266,
+      "rx_packets": 3,
+      "tx_bytes": 0,
+      "tx_packets": 0
+    }
+  ],
+  "timestamp": "2026-12-24T23:04:25Z"
 }
